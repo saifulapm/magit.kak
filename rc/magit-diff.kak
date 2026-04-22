@@ -58,6 +58,7 @@ define-command -hidden -params 2.. magit-diff-render %{
         # Buffer-local quit binding so we don't shadow kak's `q`
         # (record-macro) for all git-diff buffers in the session.
         printf "map buffer normal q ': delete-buffer<ret>'\n"
+        printf "map buffer normal '?' ': enter-user-mode magit-diff-view-keys<ret>'\n"
         printf "execute-keys '%%|cat %s<ret>gg'\n" "$tmp"
         printf "nop %%sh%s rm -f '%s' %s\n" "$OB" "$tmp" "$CB"
         # Clear flags after each render so they don't carry between actions.

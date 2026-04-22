@@ -1001,6 +1001,7 @@ define-command -hidden magit-merge-preview-apply %{
         printf "set-option buffer filetype diff\n"
         printf "execute-keys '%%%%|cat ''%s''<ret>gg'\n" "$esc_out"
         printf "map buffer normal q ': delete-buffer<ret>' -docstring 'quit preview'\n"
+        printf "map buffer normal '?' ': enter-user-mode magit-diff-view-keys<ret>' -docstring 'show keys (help)'\n"
         printf "nop %%sh{ rm -f '%s' }\n" "$esc_out"
         printf "echo -markup %%{{Information}merge preview: HEAD..%s (q to close)}\n" "$rev"
     }

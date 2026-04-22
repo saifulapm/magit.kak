@@ -457,6 +457,17 @@ define-command -hidden -params 1 magit-rebase-verb-set %{
     execute-keys -draft "xs^\S+<ret>c%arg{1}<esc>"
 }
 
+# `?` help mode — keep in sync with the rebase-todo buffer bindings below.
+declare-user-mode magit-rebase-todo-keys
+map global magit-rebase-todo-keys p ': magit-rebase-verb-set pick<ret>'   -docstring 'pick'
+map global magit-rebase-todo-keys r ': magit-rebase-verb-set reword<ret>' -docstring 'reword'
+map global magit-rebase-todo-keys e ': magit-rebase-verb-set edit<ret>'   -docstring 'edit'
+map global magit-rebase-todo-keys s ': magit-rebase-verb-set squash<ret>' -docstring 'squash'
+map global magit-rebase-todo-keys f ': magit-rebase-verb-set fixup<ret>'  -docstring 'fixup'
+map global magit-rebase-todo-keys d ': magit-rebase-verb-set drop<ret>'   -docstring 'drop'
+map global magit-rebase-todo-keys <ret> ': magit-rebase-interactive-finish<ret>' -docstring 'run rebase'
+map global magit-rebase-todo-keys Q     ': magit-rebase-interactive-abort<ret>'  -docstring 'cancel'
+
 hook global WinSetOption filetype=git-rebase-todo %{
     map buffer normal p ': magit-rebase-verb-set pick<ret>'    -docstring 'pick'
     map buffer normal r ': magit-rebase-verb-set reword<ret>'  -docstring 'reword'
@@ -466,6 +477,7 @@ hook global WinSetOption filetype=git-rebase-todo %{
     map buffer normal d ': magit-rebase-verb-set drop<ret>'    -docstring 'drop'
     map buffer normal <ret> ': magit-rebase-interactive-finish<ret>' -docstring 'run rebase'
     map buffer normal Q     ': magit-rebase-interactive-abort<ret>'  -docstring 'cancel'
+    map buffer normal '?'   ': enter-user-mode magit-rebase-todo-keys<ret>' -docstring 'show keys (help)'
     hook -once -always window WinSetOption filetype=.* %{
         unmap buffer normal p
         unmap buffer normal r
@@ -475,6 +487,7 @@ hook global WinSetOption filetype=git-rebase-todo %{
         unmap buffer normal d
         unmap buffer normal <ret>
         unmap buffer normal Q
+        unmap buffer normal '?'
     }
 }
 

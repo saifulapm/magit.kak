@@ -4,6 +4,21 @@
 
 provide-module magit-show %{
 
+# `?` help modes — one per scratch-buffer kind. Buffer bindings below
+# (emitted inside %sh{} printf) are duplicated here so `?` shows them.
+declare-user-mode magit-show-keys
+map global magit-show-keys q ': delete-buffer<ret>'             -docstring 'quit show buffer'
+map global magit-show-keys V ': magit-show-revert<ret>'         -docstring 'revert whole commit into worktree'
+map global magit-show-keys v ': magit-show-revert-hunk<ret>'    -docstring 'revert hunk at cursor into worktree'
+map global magit-show-keys b ': magit-show-blob-at-cursor<ret>' -docstring 'open file at this commit as blob'
+
+declare-user-mode magit-blob-keys
+map global magit-blob-keys q ': delete-buffer<ret>' -docstring 'quit blob buffer'
+map global magit-blob-keys b ': magit-blob-blame<ret>' -docstring 'blame this blob'
+
+declare-user-mode magit-stash-show-keys
+map global magit-stash-show-keys q ': delete-buffer<ret>' -docstring 'quit stash-show buffer'
+
 # Show a commit in a scratch buffer. Parallels magit-blame-jump's scratch
 # emission pattern.
 define-command -hidden -params 1 magit-show-commit %{
@@ -28,6 +43,7 @@ define-command -hidden -params 1 magit-show-commit %{
         printf "map buffer normal V ': magit-show-revert<ret>'\n"
         printf "map buffer normal v ': magit-show-revert-hunk<ret>'\n"
         printf "map buffer normal b ': magit-show-blob-at-cursor<ret>'\n"
+        printf "map buffer normal '?' ': enter-user-mode magit-show-keys<ret>'\n"
         printf "execute-keys '%%|cat %s<ret>gg'\n" "$tmp"
         printf "nop %%sh%s rm -f '%s' %s\n" "$OB" "$tmp" "$CB"
     }
@@ -309,6 +325,7 @@ define-command -hidden -params 2 magit-show-blob %{
         esac
         printf "map buffer normal q ': delete-buffer<ret>'\n"
         printf "map buffer normal b ': magit-blob-blame<ret>'\n"
+        printf "map buffer normal '?' ': enter-user-mode magit-blob-keys<ret>'\n"
         printf "execute-keys '%%|cat %s<ret>gg'\n" "$tmp"
         printf "nop %%sh%s rm -f '%s' %s\n" "$OB" "$tmp" "$CB"
     }
@@ -438,6 +455,7 @@ define-command -hidden -params 1 magit-show-stash %{
         printf "edit -scratch '*magit-show-stash-%s*'\n" "$num"
         printf "set-option buffer filetype git-diff\n"
         printf "map buffer normal q ': delete-buffer<ret>'\n"
+        printf "map buffer normal '?' ': enter-user-mode magit-stash-show-keys<ret>'\n"
         printf "execute-keys '%%|cat %s<ret>gg'\n" "$tmp"
         printf "nop %%sh%s rm -f '%s' %s\n" "$OB" "$tmp" "$CB"
     }

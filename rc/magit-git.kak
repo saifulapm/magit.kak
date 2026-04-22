@@ -224,6 +224,18 @@ declare-option -hidden str magit_blame_style full
 # a reblame on the already-parent commit.
 declare-option -hidden str magit_blame_rev ''
 
+# `?` help mode for the blame overlay — bound on the buffer when blame is
+# active. Keep in sync with the inline map buffer calls in magit-blame-show.
+declare-user-mode magit-blame-keys
+map global magit-blame-keys <ret> ': magit-blame-jump<ret>'         -docstring 'show commit for line at cursor'
+map global magit-blame-keys B     ': magit-blame-recursive<ret>'    -docstring 're-blame at <sha>^ (walk history back)'
+map global magit-blame-keys s     ': magit-blame-style-cycle<ret>'  -docstring 'cycle style: full → sha → author'
+
+# Shared help mode for simple "diff scratch viewer" buffers (diff-staged,
+# diff transient output, merge-preview). They all bind just `q`.
+declare-user-mode magit-diff-view-keys
+map global magit-diff-view-keys q ': delete-buffer<ret>' -docstring 'quit diff view'
+
 define-command magit-blame-toggle -docstring 'Toggle magit blame overlay' %{
     evaluate-commands %sh{
         if [ "$kak_opt_magit_blame_active" = "true" ]; then
@@ -242,6 +254,7 @@ define-command magit-blame-hide -docstring 'Hide magit blame overlay' %{
     try %{ unmap buffer normal <ret> ':magit-blame-jump<ret>' }
     try %{ unmap buffer normal B     ':magit-blame-recursive<ret>' }
     try %{ unmap buffer normal s     ':magit-blame-style-cycle<ret>' }
+    try %{ unmap buffer normal '?'   ':enter-user-mode magit-blame-keys<ret>' }
 }
 
 define-command magit-blame-show -docstring 'Show magit blame overlay' %{
@@ -341,6 +354,7 @@ define-command magit-blame-show -docstring 'Show magit blame overlay' %{
     map buffer normal <ret> ':magit-blame-jump<ret>'
     map buffer normal B     ':magit-blame-recursive<ret>'
     map buffer normal s     ':magit-blame-style-cycle<ret>'
+    map buffer normal '?'   ':enter-user-mode magit-blame-keys<ret>'
     set-option buffer magit_blame_active true
 }
 
@@ -588,6 +602,7 @@ define-command magit-diff-staged -docstring 'Preview staged diff in a scratch bu
         printf "edit -scratch '*magit-diff-staged*'\n"
         printf "set-option buffer filetype git-diff\n"
         printf "map buffer normal q ': delete-buffer<ret>'\n"
+        printf "map buffer normal '?' ': enter-user-mode magit-diff-view-keys<ret>'\n"
         printf "execute-keys '%%|cat %s<ret>gg'\n" "$tmp"
         printf "nop %%sh%s rm -f '%s' %s\n" "$OB" "$tmp" "$CB"
     }

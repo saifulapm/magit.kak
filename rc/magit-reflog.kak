@@ -87,6 +87,14 @@ define-command -hidden magit-reflog-visit %{
     }
 }
 
+# `?` help mode — keep in sync with the buffer bindings below.
+declare-user-mode magit-reflog-keys
+map global magit-reflog-keys <ret> ': magit-reflog-visit<ret>'           -docstring 'show commit at cursor'
+map global magit-reflog-keys R     ': magit-reflog-render<ret>'          -docstring 'refresh'
+map global magit-reflog-keys q     ': delete-buffer *magit-reflog*<ret>' -docstring 'quit reflog'
+map global magit-reflog-keys n     ': execute-keys j<ret>'               -docstring 'next entry'
+map global magit-reflog-keys p     ': execute-keys k<ret>'               -docstring 'previous entry'
+
 hook global WinSetOption filetype=magit-reflog %{
     add-highlighter window/magit-reflog group
     add-highlighter window/magit-reflog/sha      regex '^[0-9a-f]{7,12}\b'     0:yellow
@@ -99,6 +107,7 @@ hook global WinSetOption filetype=magit-reflog %{
     # Re-bind n/p to line motion (kak's search-next/prev are useless here).
     map buffer normal n     j -docstring 'next entry'
     map buffer normal p     k -docstring 'previous entry'
+    map buffer normal '?'   ': enter-user-mode magit-reflog-keys<ret>' -docstring 'show keys (help)'
 
     hook -once -always window WinSetOption filetype=.* %{
         remove-highlighter window/magit-reflog
@@ -107,6 +116,7 @@ hook global WinSetOption filetype=magit-reflog %{
         unmap buffer normal q
         unmap buffer normal n
         unmap buffer normal p
+        unmap buffer normal '?'
     }
 }
 

@@ -290,6 +290,22 @@ define-command magit-log-margin-toggle -docstring 'Toggle log margin (author + a
     magit-log-render
 }
 
+# `?` help mode: press `?` in the buffer to see an autoinfo listing of
+# every buffer-local binding with its docstring. Bindings below are
+# duplicated into `magit-log-keys` so pressing `?` then the key also
+# works as an alternative (discoverable) execution path. Keep the two
+# map blocks in sync — same key, same command, same docstring.
+declare-user-mode magit-log-keys
+map global magit-log-keys <ret> ': magit-log-visit<ret>'           -docstring 'show commit at cursor'
+map global magit-log-keys R     ': magit-log-render<ret>'          -docstring 'refresh'
+map global magit-log-keys q     ': delete-buffer *magit-log*<ret>' -docstring 'quit log'
+map global magit-log-keys T     ': enter-user-mode magit-log-filter<ret>' -docstring 'filter (transient)'
+map global magit-log-keys V     ': magit-log-revert-at-cursor<ret>' -docstring 'revert commit into worktree (index untouched)'
+map global magit-log-keys O     ': magit-log-other<ret>'           -docstring 'log other ref (prompt)'
+map global magit-log-keys '~'   ': magit-log-margin-toggle<ret>'   -docstring 'toggle margin (author + age)'
+map global magit-log-keys n     ': execute-keys j<ret>'            -docstring 'next commit'
+map global magit-log-keys p     ': execute-keys k<ret>'            -docstring 'previous commit'
+
 hook global WinSetOption filetype=magit-log %{
     add-highlighter window/magit-log group
     # Match short SHAs (the part after any graph glyphs), used by the
@@ -310,6 +326,7 @@ hook global WinSetOption filetype=magit-log %{
     # the muscle-memory "next entry / previous entry" works as expected.
     map buffer normal n     j -docstring 'next commit'
     map buffer normal p     k -docstring 'previous commit'
+    map buffer normal '?'   ': enter-user-mode magit-log-keys<ret>' -docstring 'show keys (help)'
 
     hook -once -always window WinSetOption filetype=.* %{
         remove-highlighter window/magit-log
@@ -322,6 +339,7 @@ hook global WinSetOption filetype=magit-log %{
         unmap buffer normal '~'
         unmap buffer normal n
         unmap buffer normal p
+        unmap buffer normal '?'
     }
 }
 

@@ -1307,6 +1307,24 @@ map global magit-status-jump p ': magit-status-jump-to "Unpushed to"<ret>'     -
 map global magit-status-jump r ': magit-status-jump-to "Recent commits"<ret>'  -docstring 'Recent commits'
 
 # Filetype highlighters + buffer-local keymap for *magit-status*.
+# `?` help mode — keep in sync with the buffer bindings below.
+declare-user-mode magit-status-keys
+map global magit-status-keys n ': magit-next-section<ret>'   -docstring 'next section'
+map global magit-status-keys p ': magit-prev-section<ret>'   -docstring 'prev section'
+map global magit-status-keys P ': magit-parent-section<ret>' -docstring 'parent (top-level) section'
+map global magit-status-keys R ': magit-status-render<ret>'  -docstring 'refresh'
+map global magit-status-keys q ': delete-buffer *magit-status*<ret>' -docstring 'quit status'
+map global magit-status-keys s ': magit-stage-at-cursor<ret>'   -docstring 'stage at cursor'
+map global magit-status-keys u ': magit-unstage-at-cursor<ret>' -docstring 'unstage at cursor'
+map global magit-status-keys V ': magit-reverse-at-cursor<ret>' -docstring 'reverse staged change in worktree'
+map global magit-status-keys '<a-k>' ': magit-discard-at-cursor<ret>' -docstring 'discard at cursor'
+map global magit-status-keys K       ': magit-discard-at-cursor<ret>' -docstring 'discard at cursor (alias)'
+map global magit-status-keys <ret>   ': magit-visit-at-cursor<ret>'   -docstring 'visit file at cursor'
+map global magit-status-keys a ': magit-stash-apply<ret>' -docstring 'apply stash at cursor'
+map global magit-status-keys A ': magit-stash-pop<ret>'   -docstring 'pop stash at cursor'
+map global magit-status-keys <tab> ': magit-status-fold-toggle<ret>' -docstring 'fold/unfold section at cursor'
+map global magit-status-keys t ': enter-user-mode magit-status-jump<ret>' -docstring 'jump to section'
+
 hook global WinSetOption filetype=magit-status %{
     add-highlighter window/magit-status group
     add-highlighter window/magit-status/section  regex '^##\s+[^\n]+$'      0:MagitSection
@@ -1340,6 +1358,7 @@ hook global WinSetOption filetype=magit-status %{
     map buffer normal <tab> ': magit-status-fold-toggle<ret>' -docstring 'fold/unfold section at cursor'
     # Jump menu: one key per section (t h/u/n/s/z/f/p/r/...). See above.
     map buffer normal t ': enter-user-mode magit-status-jump<ret>' -docstring 'jump to section'
+    map buffer normal '?' ': enter-user-mode magit-status-keys<ret>' -docstring 'show keys (help)'
 
     hook -once -always window WinSetOption filetype=.* %{
         remove-highlighter window/magit-status
@@ -1358,6 +1377,7 @@ hook global WinSetOption filetype=magit-status %{
         unmap buffer normal A
         unmap buffer normal <tab>
         unmap buffer normal t
+        unmap buffer normal '?'
     }
 }
 

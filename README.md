@@ -85,6 +85,9 @@ Inside `*magit-log*`: `<ret>` view commit, `O` log another ref, `T` filter,
 Inside blame overlay: `s` cycle display style, `B` recursive blame, `<ret>`
 jump to commit.
 
+**Press `?` inside any magit buffer** to see an autoinfo listing of every
+buffer-local binding with its docstring — no need to memorize.
+
 Full details: see each module's header comment under `rc/`.
 
 ## Recommended kakoune settings

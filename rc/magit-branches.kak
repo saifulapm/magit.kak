@@ -364,6 +364,17 @@ define-command -hidden magit-branch-orphan-apply -params ..1 %{
     magit-branches-render
 }
 
+# `?` help mode — keep in sync with the buffer bindings below.
+declare-user-mode magit-branches-keys
+map global magit-branches-keys <ret> ': magit-branch-checkout<ret>' -docstring 'checkout'
+map global magit-branches-keys d    ': magit-branch-delete<ret>'   -docstring 'delete (confirm)'
+map global magit-branches-keys c    ': magit-branch-create<ret>'   -docstring 'create'
+map global magit-branches-keys m    ': magit-branch-rename<ret>'   -docstring 'rename'
+map global magit-branches-keys s    ': magit-branch-spinoff<ret>'  -docstring 'spinoff (reset current to upstream)'
+map global magit-branches-keys o    ': magit-branch-orphan<ret>'   -docstring 'orphan (no-parent branch)'
+map global magit-branches-keys R    ': magit-branches-render<ret>' -docstring 'refresh'
+map global magit-branches-keys q    ': delete-buffer *magit-branches*<ret>' -docstring 'quit'
+
 hook global WinSetOption filetype=magit-branches %{
     add-highlighter window/magit-branches group
     add-highlighter window/magit-branches/ regex '^#.*$' 0:comment
@@ -378,6 +389,7 @@ hook global WinSetOption filetype=magit-branches %{
     map buffer normal o    ': magit-branch-orphan<ret>'   -docstring 'orphan (no-parent branch)'
     map buffer normal R    ': magit-branches-render<ret>' -docstring 'refresh'
     map buffer normal q    ': delete-buffer *magit-branches*<ret>' -docstring 'quit'
+    map buffer normal '?'  ': enter-user-mode magit-branches-keys<ret>' -docstring 'show keys (help)'
     hook -once -always window WinSetOption filetype=.* %{
         remove-highlighter window/magit-branches
         unmap buffer normal <ret>
@@ -388,6 +400,7 @@ hook global WinSetOption filetype=magit-branches %{
         unmap buffer normal o
         unmap buffer normal R
         unmap buffer normal q
+        unmap buffer normal '?'
     }
 }
 
