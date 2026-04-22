@@ -1,0 +1,15 @@
+# Private dev artifacts — not shipped.
+.focus/
+test/
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Editor swap / backup files
+*.swp
+*.swo
+*~
+
+# Scratch
+tmp/
