@@ -12,7 +12,10 @@ declare-user-mode magit-diff
 declare-option -hidden str magit_diff_args ''
 
 define-command magit-diff-dispatch -docstring 'Magit diff transient' %{
-    magit-modeline-update
+    # magit-modeline-update lives in the lazily-loaded magit-transients
+    # module; -safe loads it on first use. Once loaded, the magit-diff
+    # user-mode keybindings and magit-diff-render can call it directly.
+    magit-modeline-update-safe
     enter-user-mode magit-diff
 }
 

@@ -38,10 +38,12 @@ evaluate-commands %sh{
     esac
 }
 
-# Backward-compat alias: the shared modeline renderer lives in magit.kak;
-# commit transient's call sites still use `magit-commit-modeline-update`.
+# Backward-compat alias: commit transient's call sites use
+# `magit-commit-modeline-update`. The shared renderer (magit-modeline-update)
+# lives in the lazily-loaded magit-transients module, so route through the
+# -safe loader which requires it on first use.
 define-command -hidden magit-commit-modeline-update %{
-    magit-modeline-update
+    magit-modeline-update-safe
 }
 
 # Commit transient. We do NOT use `enter-user-mode -lock` because kak's

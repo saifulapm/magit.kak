@@ -211,6 +211,14 @@ define-command -hidden magit-log-revert-at-cursor %{
 # users wanting that should pre-encode it in shell).
 declare-user-mode magit-log-filter
 
+# The log-filter user-mode keybindings call magit-modeline-update, which
+# lives in the lazily-loaded magit-transients module. This loader requires
+# it before entering the mode so those keys work on first use.
+define-command -hidden magit-log-filter-enter -docstring 'Load transients, then enter the log filter mode' %{
+    require-module magit-transients
+    enter-user-mode magit-log-filter
+}
+
 map global magit-log-filter a ': magit-transient-toggle magit_log_args --all<ret>: magit-modeline-update<ret>: magit-log-render<ret>: enter-user-mode magit-log-filter<ret>'      -docstring 'toggle --all'
 map global magit-log-filter g ': magit-transient-toggle magit_log_args --no-graph<ret>: magit-modeline-update<ret>: magit-log-render<ret>: enter-user-mode magit-log-filter<ret>' -docstring 'toggle --no-graph'
 
@@ -299,7 +307,7 @@ declare-user-mode magit-log-keys
 map global magit-log-keys <ret> ': magit-log-visit<ret>'           -docstring 'show commit at cursor'
 map global magit-log-keys R     ': magit-log-render<ret>'          -docstring 'refresh'
 map global magit-log-keys q     ': delete-buffer *magit-log*<ret>' -docstring 'quit log'
-map global magit-log-keys T     ': enter-user-mode magit-log-filter<ret>' -docstring 'filter (transient)'
+map global magit-log-keys T     ': magit-log-filter-enter<ret>' -docstring 'filter (transient)'
 map global magit-log-keys V     ': magit-log-revert-at-cursor<ret>' -docstring 'revert commit into worktree (index untouched)'
 map global magit-log-keys O     ': magit-log-other<ret>'           -docstring 'log other ref (prompt)'
 map global magit-log-keys '~'   ': magit-log-margin-toggle<ret>'   -docstring 'toggle margin (author + age)'
@@ -317,7 +325,7 @@ hook global WinSetOption filetype=magit-log %{
     map buffer normal <ret> ': magit-log-visit<ret>' -docstring 'show commit at cursor'
     map buffer normal R     ': magit-log-render<ret>' -docstring 'refresh'
     map buffer normal q     ': delete-buffer *magit-log*<ret>' -docstring 'quit log'
-    map buffer normal T     ': enter-user-mode magit-log-filter<ret>' -docstring 'filter (transient)'
+    map buffer normal T     ': magit-log-filter-enter<ret>' -docstring 'filter (transient)'
     map buffer normal V     ': magit-log-revert-at-cursor<ret>' -docstring 'revert commit into worktree (index untouched)'
     map buffer normal O     ': magit-log-other<ret>' -docstring 'log other ref (prompt)'
     map buffer normal '~'   ': magit-log-margin-toggle<ret>' -docstring 'toggle margin (author + age)'
