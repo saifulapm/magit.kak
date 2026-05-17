@@ -124,8 +124,8 @@ define-command -hidden magit-transient-toggle-do -params 2 %{
 # entry points at those. Each loader requires the module (idempotent —
 # a no-op once loaded) then calls the real command, which exists by then.
 #
-# Entry points that reach transients (all bound in plugin-bindings.kak or
-# defined in sibling modules):
+# Entry points that reach transients (bound by the user's keymap — see the
+# suggested bindings in README.md — or called from sibling modules):
 #   magit-{push,pull,reset,remote}-dispatch  -> bound to keys directly
 #   magit-modeline-update                    -> called by diff/log/commit
 #                                                transient command bodies
@@ -137,8 +137,9 @@ define-command -hidden magit-transients-ensure -docstring 'Load the magit-transi
 # Loader entry points (distinct names — no collision with the module).
 # magit-transients defines/generates these 11 *-dispatch commands:
 #   push pull reset remote fetch merge cherry revert rebase tag stash
-# plugin-bindings.kak binds keys to the -transient loaders below instead,
-# so the module loads on first key press, then the real *-dispatch runs.
+# The suggested keymap (README.md) binds keys to the -transient loaders
+# below instead, so the module loads on first key press, then the real
+# *-dispatch runs.
 define-command magit-push-transient   -docstring 'Magit push transient'       %{ magit-transients-ensure; magit-push-dispatch }
 define-command magit-pull-transient   -docstring 'Magit pull transient'       %{ magit-transients-ensure; magit-pull-dispatch }
 define-command magit-reset-transient  -docstring 'Magit reset transient'      %{ magit-transients-ensure; magit-reset-dispatch }
