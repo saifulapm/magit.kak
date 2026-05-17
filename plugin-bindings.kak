@@ -65,3 +65,10 @@ map global git N     ':magit-patch-dispatch<ret>'          -docstring 'patch tra
 map global git x     ':enter-user-mode magit-conflict<ret>' -docstring 'conflict resolve'
 map global git .     ':magit-file-dispatch<ret>'           -docstring 'file dispatch (this file)'
 map global git W     ':magit-wip-toggle<ret>'              -docstring 'toggle WIP auto-snapshot'
+
+declare-user-mode magit-conflict
+map global magit-conflict n ': magit-conflict-next<ret>'   -docstring 'next conflict'
+map global magit-conflict p ': magit-conflict-prev<ret>'   -docstring 'previous conflict'
+map global magit-conflict o ': magit-conflict-ours<ret>'   -docstring 'keep ours'
+map global magit-conflict t ': magit-conflict-theirs<ret>' -docstring 'keep theirs'
+map global magit-conflict b ': magit-conflict-both<ret>'   -docstring 'keep both'
