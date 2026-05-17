@@ -107,24 +107,86 @@ define-command -hidden magit-transient-toggle-do -params 2 %{
 # magit-diff-dispatch: shipped in magit-diff module.
 # magit-log: shipped in magit-log module.
 
+# --- Lazy-loaded transients --------------------------------------------
+# magit-transients is by far the heaviest module (~1100 lines, 52 commands)
+# and evaluating its body at startup roughly DOUBLES Kakoune launch time.
+# Nothing in it is needed until the user actually opens a push / pull /
+# reset / remote / diff / log transient, so we defer
+# `require-module magit-transients` until first use instead of running it
+# on KakBegin.
+#
+# IMPORTANT: provide-module bodies are re-evaluated "as if by source" on
+# first require-module, and the module's own `define-command`s do NOT use
+# `-override`. So we must NOT pre-define any name the module defines
+# (magit-modeline-update, magit-*-dispatch, …) — doing so makes
+# require-module fail with "command already defined". Instead we expose
+# *new* loader command names and point the keybindings / transient
+# entry points at those. Each loader requires the module (idempotent —
+# a no-op once loaded) then calls the real command, which exists by then.
+#
+# Entry points that reach transients (all bound in plugin-bindings.kak or
+# defined in sibling modules):
+#   magit-{push,pull,reset,remote}-dispatch  -> bound to keys directly
+#   magit-modeline-update                    -> called by diff/log/commit
+#                                                transient command bodies
+
+define-command -hidden magit-transients-ensure -docstring 'Load the magit-transients module on first use' %{
+    require-module magit-transients
+}
+
+# Loader entry points (distinct names — no collision with the module).
+# magit-transients defines/generates these 11 *-dispatch commands:
+#   push pull reset remote fetch merge cherry revert rebase tag stash
+# plugin-bindings.kak binds keys to the -transient loaders below instead,
+# so the module loads on first key press, then the real *-dispatch runs.
+define-command magit-push-transient   -docstring 'Magit push transient'       %{ magit-transients-ensure; magit-push-dispatch }
+define-command magit-pull-transient   -docstring 'Magit pull transient'       %{ magit-transients-ensure; magit-pull-dispatch }
+define-command magit-reset-transient  -docstring 'Magit reset transient'      %{ magit-transients-ensure; magit-reset-dispatch }
+define-command magit-remote-transient -docstring 'Magit remote transient'     %{ magit-transients-ensure; magit-remote-dispatch }
+define-command magit-fetch-transient  -docstring 'Magit fetch transient'      %{ magit-transients-ensure; magit-fetch-dispatch }
+define-command magit-merge-transient  -docstring 'Magit merge transient'      %{ magit-transients-ensure; magit-merge-dispatch }
+define-command magit-cherry-transient -docstring 'Magit cherry-pick transient' %{ magit-transients-ensure; magit-cherry-dispatch }
+define-command magit-revert-transient -docstring 'Magit revert transient'     %{ magit-transients-ensure; magit-revert-dispatch }
+define-command magit-rebase-transient -docstring 'Magit rebase transient'     %{ magit-transients-ensure; magit-rebase-dispatch }
+define-command magit-tag-transient    -docstring 'Magit tag transient'        %{ magit-transients-ensure; magit-tag-dispatch }
+define-command magit-stash-transient  -docstring 'Magit stash transient'      %{ magit-transients-ensure; magit-stash-dispatch }
+
+# magit-diff / magit-log / magit-commit transient command bodies call
+# `magit-modeline-update` (defined in magit-transients). Their dispatch
+# commands call `magit-modeline-update-safe` instead, which loads the
+# module first so the real command is present when invoked.
+define-command -hidden magit-modeline-update-safe -docstring 'Ensure transients loaded, then refresh modeline' %{
+    magit-transients-ensure
+    magit-modeline-update
+}
+
 # --- Sub-modules --------------------------------------------------------
-# Each sub-module file contains `provide-module NAME %{ ... }`. We trigger
-# execution via `require-module`. Two paths need to work:
-#   1. Real kak + autoload: all magit-*.kak are autoloaded BEFORE magit.kak
-#      (alphabetic sort puts `-` before `.`). But kak processes autoload
-#      top-to-bottom and may run our top-level `require-module` calls before
-#      a sibling's `provide-module` has been reached. Deferring to KakBegin
-#      guarantees all of autoload has completed first.
-#   2. Test harness (`kak -n`): no autoload. Harness sources each magit-*.kak
-#      explicitly (which triggers `provide-module` registration), then
-#      sources magit.kak. KakBegin has already fired, so the hook won't run
-#      again — we also do a best-effort inline `require-module` below.
+# Each sub-module file contains `provide-module NAME %{ ... }`. This file
+# triggers their execution via `require-module`. Three loaders need to
+# work:
+#   1. kak-bundle (recommended): sources every .kak file under the cloned
+#      repo alphabetically. magit-*.kak sort BEFORE magit.kak (because `-`
+#      sorts before `.`), so every sibling has registered its provide-module
+#      by the time magit.kak runs. The top-level `require-module` calls
+#      below succeed synchronously.
+#   2. Real kakoune autoload: kakoune loads `autoload/tools/*.kak` at
+#      startup. Processing order is filesystem-readdir — usually but NOT
+#      GUARANTEED to be alphabetical (e.g. APFS inode-order). If kakoune
+#      reaches magit.kak before a sibling, the require-module call fails
+#      silently. Deferring to KakBegin guarantees all autoload has completed.
+#   3. Test harness / manual `source`: sources each magit-*.kak explicitly,
+#      then sources magit.kak. By that point KakBegin has already fired
+#      (it runs once, during kak's own startup), so only the top-level
+#      calls apply.
+# All three paths use `try %{ require-module ... }` so calling it twice
+# (once top-level, once on KakBegin) is a safe no-op — the second call
+# fails harmlessly because the module is already loaded.
 try %{ require-module magit-git }
 try %{ require-module magit-show }
 try %{ require-module magit-status }
 try %{ require-module magit-branches }
 try %{ require-module magit-commit }
-try %{ require-module magit-transients }
+# magit-transients is lazy-loaded — see "Lazy-loaded transients" above.
 try %{ require-module magit-rebase }
 try %{ require-module magit-conflict }
 try %{ require-module magit-log }
@@ -144,7 +206,7 @@ hook -once global KakBegin .* %{
     try %{ require-module magit-status }
     try %{ require-module magit-branches }
     try %{ require-module magit-commit }
-    try %{ require-module magit-transients }
+    # magit-transients is lazy-loaded — see "Lazy-loaded transients" above.
     try %{ require-module magit-rebase }
     try %{ require-module magit-conflict }
     try %{ require-module magit-log }
