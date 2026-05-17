@@ -155,6 +155,43 @@ set-option global autoreload true
 Without this, kakoune warns "file changed on disk" on the next keystroke in
 any affected buffer; you then must `:edit!` to reload.
 
+## Hunk indicator (diff gutter)
+
+magit.kak shows a per-line VCS gutter (added / modified / deleted markers,
+diffed against `HEAD`) in **every tracked-file buffer automatically** — no
+keymap or setup required. It installs four global hooks under the
+`magit-gutter` group:
+
+| Hook | Effect |
+|---|---|
+| `WinDisplay` | show + populate the gutter when a buffer is first displayed |
+| `FocusIn` | refresh on window focus |
+| `BufReload` | refresh after an external reload |
+| `BufWritePost` | refresh after save |
+
+The check for "is this a tracked file in a git repo" lives inside
+`magit-gutter-update`, so the hooks are safe on scratch / non-git buffers
+(they no-op). Markers are colored with kakoune's built-in faces: `green`
+added, `blue` modified, `red` deleted.
+
+Customize the marker glyphs (defaults shown):
+
+```kak
+set-option global magit_gutter_add_char '▏'   # added lines
+set-option global magit_gutter_mod_char '▏'   # modified lines
+set-option global magit_gutter_del_char '_'   # deleted lines
+set-option global magit_gutter_top_char '‾'   # deletion at top of file
+```
+
+Control it manually:
+
+- `magit-gutter-hide` / `magit-gutter-show` — toggle for the current buffer.
+- `magit-gutter-update` — force a refresh.
+- `magit-next-hunk` / `magit-prev-hunk` — jump between changed hunks (bound
+  to `<space>g n` / `<space>g p` in the suggested keymap).
+- To disable the auto-gutter entirely, remove the hook group after load:
+  `remove-hooks global magit-gutter`.
+
 ## What's shipped
 
 33/51 Magit 4.5.0 transients implemented, plus:
