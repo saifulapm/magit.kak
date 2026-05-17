@@ -24,26 +24,6 @@ kak-bundle auto-sources every `.kak` file under `rc/` on load. The bindings
 file is intentionally NOT under `rc/` so that you can opt out or provide your
 own keymap.
 
-### Manual
-
-```sh
-git clone https://github.com/saifulapm/magit.kak ~/.config/kak/magit.kak
-```
-
-Then in your `kakrc`:
-
-```kak
-# Source every module (equivalent of what kak-bundle would do).
-evaluate-commands %sh{
-    for f in "$kak_config"/magit.kak/rc/*.kak; do
-        printf 'source "%s"\n' "$f"
-    done
-}
-
-# Optional: the suggested bindings.
-source "%val{config}/magit.kak/plugin-bindings.kak"
-```
-
 ## Quick start
 
 After install:
@@ -89,6 +69,16 @@ jump to commit.
 buffer-local binding with its docstring — no need to memorize.
 
 Full details: see each module's header comment under `rc/`.
+
+## Startup cost
+
+magit.kak adds effectively nothing to Kakoune startup. The transient engine
+(`magit-transients`, the one heavy module) is lazy-loaded — it is required on
+the first push / pull / fetch / merge / cherry-pick / revert / rebase / tag /
+reset / remote / stash transient (or first diff/log/commit transient), then
+stays loaded for the rest of the session. The first such command therefore
+pays a one-time ~250 ms load; everything else, including `*magit-status*`, is
+available immediately at launch.
 
 ## Recommended kakoune settings
 
