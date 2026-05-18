@@ -328,7 +328,7 @@ declare-user-mode magit-commit-msg
 map global magit-commit-msg s ': magit-insert-signed-off-by<ret>' -docstring 'insert Signed-off-by trailer'
 # d diff-preview disabled until magit-git.kak provides :magit-diff-staged.
 
-hook global WinSetOption filetype=gitcommit %{
+hook global WinSetOption filetype=git-commit %{
     map buffer normal '\' ': enter-user-mode magit-commit-msg<ret>' -docstring 'magit-commit helpers'
     hook -once -always window WinSetOption filetype=.* %{
         unmap buffer normal '\'
