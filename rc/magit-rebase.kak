@@ -71,7 +71,7 @@ define-command -hidden magit-rebase-interactive-apply %{
         printf "set-option global magit_rebase_base '%s'\n" "$base"
         printf "set-option global magit_rebase_todo '%s'\n" "$todo"
         printf "edit '%s'\n" "$todo"
-        printf "set-option buffer filetype git-rebase-todo\n"
+        printf "set-option buffer filetype git-rebase\n"
         printf "echo edit todo then press Enter to run (Q to cancel)\n"
     }
 }
@@ -468,7 +468,7 @@ map global magit-rebase-todo-keys d ': magit-rebase-verb-set drop<ret>'   -docst
 map global magit-rebase-todo-keys <ret> ': magit-rebase-interactive-finish<ret>' -docstring 'run rebase'
 map global magit-rebase-todo-keys Q     ': magit-rebase-interactive-abort<ret>'  -docstring 'cancel'
 
-hook global WinSetOption filetype=git-rebase-todo %{
+hook global WinSetOption filetype=git-rebase %{
     map buffer normal p ': magit-rebase-verb-set pick<ret>'    -docstring 'pick'
     map buffer normal r ': magit-rebase-verb-set reword<ret>'  -docstring 'reword'
     map buffer normal e ': magit-rebase-verb-set edit<ret>'    -docstring 'edit'
