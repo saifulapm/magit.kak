@@ -31,9 +31,10 @@ define-command -hidden -params 1 magit-show-commit %{
         ( cd "$toplevel" && git show --no-color "$sha" ) > "$tmp" 2>/dev/null
         short=$(printf '%s' "$sha" | cut -c1-8)
         printf "edit -scratch '*magit-show-%s*'\n" "$short"
-        printf "set-option buffer filetype git-log\n"
-        # Per-buffer q so we don't shadow kak's q (record macro) globally
-        # for git-log filetype.
+        # `git show` output is a unified diff (commit header + hunks);
+        # the `diff` filetype gets Helix tree-sitter highlighting.
+        printf "set-option buffer filetype diff\n"
+        # Per-buffer q so we don't shadow kak's q (record macro) globally.
         printf "map buffer normal q ': delete-buffer<ret>'\n"
         # V: revert this commit into the worktree (index untouched).
         # v: revert just the hunk at cursor (hunk-level worktree revert).

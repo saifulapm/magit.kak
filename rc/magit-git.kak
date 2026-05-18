@@ -418,7 +418,9 @@ define-command magit-blame-jump -docstring 'Open commit for line at cursor' %{
         ( cd "$toplevel" && git show --no-color "$target_sha" ) > "$tmp" 2>/dev/null
         bufname="*magit-show-$(printf '%s' "$target_sha" | cut -c1-8)*"
         printf "edit -scratch '%s'\n" "$bufname"
-        printf "set-option buffer filetype git-log\n"
+        # `git show` output is a unified diff — `diff` filetype gets
+        # Helix tree-sitter highlighting.
+        printf "set-option buffer filetype diff\n"
         printf "execute-keys '%%|cat %s<ret>gg'\n" "$tmp"
         printf "nop %%sh%s rm -f '%s' %s\n" "$OB" "$tmp" "$CB"
     }
@@ -635,7 +637,9 @@ define-command magit-log-line -docstring 'Show the last commit touching the line
             exit
         fi
         printf "edit -scratch '*magit-log-line*'\n"
-        printf "set-option buffer filetype git-log\n"
+        # `git log -L` output is a commit header + unified diff of the
+        # line range — `diff` filetype gets Helix tree-sitter highlighting.
+        printf "set-option buffer filetype diff\n"
         printf "execute-keys '%%|cat %s<ret>gg'\n" "$tmp"
         printf "nop %%sh%s rm -f '%s' %s\n" "$OB" "$tmp" "$CB"
     }
